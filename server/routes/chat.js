@@ -1,26 +1,27 @@
 const express = require('express');
 const router = express.Router();
 const { generateChat } = require('../lib/gemini');
-const { STUDY_BUDDY_PERSONA } = require('../prompts/system');
+const { getSystemPromptForMode } = require('../prompts/system');
 
 /**
  * POST /api/chat
- * Body: { message: string }
+ * Body: { message: string, mode?: string }
  * Returns: { response: string }
  */
 router.post('/', async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, mode = 'default' } = req.body;
 
-    if (!message) {
-      return res.status(400).json({ error: 'Message is required' });
+    if (!message || typeof message !== 'string' || message.trim().length === 0) {
+      return res.status(400).json({ error: 'Message is required and must be a non-empty string' });
     }
 
-    const response = await generateChat(message, STUDY_BUDDY_PERSONA);
+    const systemPrompt = getSystemPromptForMode(mode);
+    const response = await generateChat(message.trim(), systemPrompt);
     res.json({ response });
   } catch (error) {
-    console.error('Chat error:', error);
-    res.status(500).json({ error: 'Failed to generate response' });
+    console.error('[Chat Route Error]:', error.message || error);
+    res.status(500).json({ error: error.message || 'Failed to generate response' });
   }
 });
 

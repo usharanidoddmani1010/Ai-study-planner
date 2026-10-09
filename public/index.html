@@ -1,55 +1,803 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gemini Study Buddy</title>
+  <title>StudyFlow AI - Intelligent Study Planner & AI Buddy</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>📚 Gemini Study Buddy</h1>
-      <p>Your AI-powered learning assistant</p>
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">🎓</div>
+        <div class="brand-info">
+          <h1>StudyFlow AI</h1>
+          <span class="brand-subtitle">Smart Study Planner & Assistant</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="live-date" id="live-date">Today</div>
+      </div>
+
+      <div class="header-actions">
+        <div class="streak-pill" id="header-streak-badge" title="Current Study Streak">
+          <span class="streak-icon">🔥</span>
+          <span class="streak-count" id="header-streak-count">5</span>
+          <span class="streak-label">day streak</span>
+        </div>
+
+        <button id="theme-toggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">
+          <span class="theme-icon" id="theme-icon">🌙</span>
+        </button>
+      </div>
     </header>
 
-    <main>
-      <div class="chat-container">
-        <div id="messages" class="messages">
-          <div class="message system">
-            <div class="message-content">
-              Welcome! I'm your study buddy. Ask me anything about your studies.
+    <!-- Navigation Bar -->
+    <nav class="app-nav">
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="dashboard" role="tab" aria-selected="true">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Dashboard</span>
+        </button>
+        <button class="nav-tab" data-view="planner" role="tab" aria-selected="false">
+          <span class="nav-icon">📅</span>
+          <span class="nav-text">AI Planner</span>
+        </button>
+        <button class="nav-tab" data-view="quiz" role="tab" aria-selected="false">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-text">AI Quiz</span>
+        </button>
+        <button class="nav-tab" data-view="focus" role="tab" aria-selected="false">
+          <span class="nav-icon">⏱️</span>
+          <span class="nav-text">Focus Mode</span>
+        </button>
+        <button class="nav-tab" data-view="analytics" role="tab" aria-selected="false">
+          <span class="nav-icon">📈</span>
+          <span class="nav-text">Analytics</span>
+        </button>
+        <button class="nav-tab" data-view="chat" role="tab" aria-selected="false">
+          <span class="nav-icon">💬</span>
+          <span class="nav-text">AI Study Buddy</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="app-main">
+
+      <!-- ================= VIEW 1: DASHBOARD ================= -->
+      <section id="view-dashboard" class="app-view active">
+        <!-- Dashboard Metric Highlights -->
+        <div class="metrics-grid">
+          <div class="metric-card progress-metric">
+            <div class="metric-header">
+              <span class="metric-title">Today's Progress</span>
+              <span class="metric-tag" id="dash-progress-fraction">0/0 done</span>
+            </div>
+            <div class="metric-body progress-body">
+              <div class="radial-progress-wrapper">
+                <svg class="radial-svg" viewBox="0 0 100 100">
+                  <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                  <circle class="radial-meter" id="dash-radial-meter" cx="50" cy="50" r="40"></circle>
+                </svg>
+                <div class="radial-value" id="dash-progress-percent">0%</div>
+              </div>
+              <div class="progress-details">
+                <p class="progress-label" id="dash-progress-status">Ready to learn</p>
+                <span class="progress-sub" id="dash-time-studied">0m studied today</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Study Streak</span>
+              <span class="metric-icon">🔥</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-number" id="dash-streak-number">5</span>
+              <span class="metric-unit">Days</span>
+            </div>
+            <p class="metric-caption" id="dash-streak-caption">Keep it going! Study today to maintain it.</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Upcoming Exam</span>
+              <span class="metric-icon">⏳</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-number" id="dash-next-exam-days">12</span>
+              <span class="metric-unit">Days Left</span>
+            </div>
+            <p class="metric-caption" id="dash-next-exam-title">Computer Science Finals</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Weekly Focus Time</span>
+              <span class="metric-icon">⏱️</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-number" id="dash-weekly-hours">6.5</span>
+              <span class="metric-unit">Hours</span>
+            </div>
+            <p class="metric-caption" id="dash-weekly-caption">Goal: 10 hrs / week</p>
+          </div>
+        </div>
+
+        <!-- Quick Actions Toolbar -->
+        <div class="quick-actions-bar">
+          <span class="quick-actions-label">Quick Actions:</span>
+          <div class="quick-actions-btns">
+            <button class="action-btn" id="qa-focus-btn">
+              <span>⏱️</span> Start Focus Session
+            </button>
+            <button class="action-btn" id="qa-quiz-btn">
+              <span>🎯</span> Generate Quiz
+            </button>
+            <button class="action-btn" id="qa-buddy-btn">
+              <span>💬</span> Ask AI Buddy
+            </button>
+            <button class="action-btn primary" id="qa-plan-btn">
+              <span>📅</span> Create Study Plan
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Two-Column Grid -->
+        <div class="dashboard-grid">
+          <!-- Left Column -->
+          <div class="dashboard-col">
+            <!-- Today's Study Tasks Card -->
+            <div class="content-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Today's Study Tasks</h3>
+                  <p class="card-subtitle">Check off tasks as you finish them</p>
+                </div>
+                <button class="btn-subtle" id="dash-add-task-btn">+ Quick Task</button>
+              </div>
+              <div class="card-body">
+                <div class="task-list" id="dash-task-list">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Upcoming Exams & Deadlines -->
+            <div class="content-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Upcoming Exams & Milestones</h3>
+                  <p class="card-subtitle">Keep an eye on key target dates</p>
+                </div>
+                <button class="btn-subtle" id="dash-add-exam-btn">+ Add Exam</button>
+              </div>
+              <div class="card-body">
+                <div class="exam-list" id="dash-exam-list">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="dashboard-col">
+            <!-- AI Study Recommendation Card -->
+            <div class="content-card ai-recommendation-card">
+              <div class="card-header">
+                <div class="ai-badge">
+                  <span class="ai-sparkle">✨</span> AI Study Coach
+                </div>
+                <button class="btn-icon-subtle" id="refresh-recommendation-btn" title="Refresh AI Recommendation">🔄</button>
+              </div>
+              <div class="card-body">
+                <blockquote class="motivation-quote" id="dash-motivation-quote">
+                  "Success is the sum of small efforts, repeated day in and day out."
+                </blockquote>
+                <div class="recommendations-container" id="dash-recommendations-list">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject Progress Card -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3 class="card-title">Subject Mastery</h3>
+                <span class="card-tag">Overall Progress</span>
+              </div>
+              <div class="card-body">
+                <div class="subject-progress-list" id="dash-subject-list">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Weak Topics Card -->
+            <div class="content-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Weak Topics Requiring Review</h3>
+                  <p class="card-subtitle">Prioritized for spaced recall</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="weak-topics-wrap" id="dash-weak-topics-list">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: AI STUDY PLANNER ================= -->
+      <section id="view-planner" class="app-view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">📅 AI Study Planner</h2>
+            <p class="view-subtitle">Generate a balanced, prioritized, and personalized revision roadmap using Gemini</p>
+          </div>
+        </div>
+
+        <div class="planner-layout">
+          <!-- Planner Input Form -->
+          <div class="content-card planner-form-card">
+            <div class="card-header">
+              <h3 class="card-title">Plan Parameters</h3>
+              <span class="card-tag">Personalized</span>
+            </div>
+            <div class="card-body">
+              <form id="study-planner-form" class="planner-form">
+                <div class="form-group">
+                  <label for="planner-subjects">Subjects <span class="required">*</span></label>
+                  <input type="text" id="planner-subjects" placeholder="e.g. Data Structures, Computer Networks" required>
+                  <span class="form-hint">Separate multiple subjects with commas</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="planner-topics">Topics to Cover <span class="required">*</span></label>
+                  <textarea id="planner-topics" rows="3" placeholder="e.g. Binary Search Trees, Graph BFS/DFS, Dynamic Programming basics" required></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="planner-exam-date">Target Exam / Deadline</label>
+                    <input type="date" id="planner-exam-date">
+                  </div>
+                  <div class="form-group">
+                    <label for="planner-hours">Study Hours / Day</label>
+                    <select id="planner-hours">
+                      <option value="1">1 hour / day</option>
+                      <option value="2" selected>2 hours / day</option>
+                      <option value="3">3 hours / day</option>
+                      <option value="4">4 hours / day</option>
+                      <option value="5">5+ hours / day</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="planner-days">Preferred Study Days</label>
+                    <select id="planner-days">
+                      <option value="Everyday" selected>Everyday (7 days)</option>
+                      <option value="Monday to Friday">Monday to Friday (Weekdays)</option>
+                      <option value="Weekends Only">Weekends Only</option>
+                      <option value="3 days a week">3 days a week</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="planner-level">Current Knowledge Level</label>
+                    <select id="planner-level">
+                      <option value="Beginner">Beginner (Need Fundamentals)</option>
+                      <option value="Intermediate" selected>Intermediate (Strengthening & Practice)</option>
+                      <option value="Advanced">Advanced (High-Yield & Test Prep)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="planner-weak-topics">Optional Weak Topics</label>
+                  <input type="text" id="planner-weak-topics" placeholder="e.g. AVL Trees, Subnetting">
+                  <span class="form-hint">Gemini will assign higher priority & extra revision loops to these</span>
+                </div>
+
+                <button type="submit" id="generate-plan-btn" class="btn btn-primary btn-block">
+                  <span>✨ Generate AI Study Plan</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Planner Plan Output Display -->
+          <div class="content-card planner-result-card" id="planner-result-container">
+            <div class="card-header plan-result-header">
+              <div>
+                <h3 class="card-title" id="plan-title">Your Study Roadmap</h3>
+                <p class="card-subtitle" id="plan-overview">Submit the form to generate your structured plan.</p>
+              </div>
+              <div class="plan-header-actions" id="plan-actions" style="display: none;">
+                <button class="btn btn-outline btn-sm" id="regenerate-plan-btn">🔄 Regenerate</button>
+                <button class="btn btn-primary btn-sm" id="apply-plan-tasks-btn">➕ Sync to Today's Tasks</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="plan-empty-state" class="empty-state">
+                <div class="empty-icon">📅</div>
+                <h4>No Study Plan Active</h4>
+                <p>Fill out your subjects and topics on the left to let Gemini build a customized day-by-day plan with priority badges and revision schedules.</p>
+              </div>
+
+              <!-- Generated Timeline -->
+              <div id="plan-schedule-timeline" class="plan-timeline" style="display: none;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: AI QUIZ ================= -->
+      <section id="view-quiz" class="app-view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">🎯 AI Quiz Arena</h2>
+            <p class="view-subtitle">Interactive 5-question active recall quizzes powered by Gemini</p>
+          </div>
+        </div>
+
+        <div class="quiz-container">
+          <!-- Stage 1: Setup -->
+          <div id="quiz-setup-stage" class="content-card quiz-card">
+            <div class="card-header">
+              <h3 class="card-title">Start a Topic Quiz</h3>
+              <span class="card-tag">5 Questions • Instant Feedback</span>
+            </div>
+            <div class="card-body">
+              <form id="quiz-start-form">
+                <div class="form-group">
+                  <label for="quiz-topic-input">Quiz Topic or Subject</label>
+                  <input type="text" id="quiz-topic-input" placeholder="e.g. JavaScript Closures, Binary Search Trees, World History" required>
+                </div>
+                <div class="topic-suggestions-wrap">
+                  <span class="suggestions-label">Quick suggestions:</span>
+                  <div class="topic-chips" id="quiz-suggested-topics">
+                    <button type="button" class="topic-chip" data-topic="Data Structures & Algorithms">Algorithms</button>
+                    <button type="button" class="topic-chip" data-topic="Database Normalization">DBMS Normalization</button>
+                    <button type="button" class="topic-chip" data-topic="Computer Networks OSI Model">OSI Model</button>
+                    <button type="button" class="topic-chip" data-topic="JavaScript Async/Await">JS Async/Await</button>
+                  </div>
+                </div>
+                <button type="submit" id="start-quiz-btn" class="btn btn-primary btn-block">
+                  <span>🚀 Generate & Start Quiz</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Stage 2: Active Question Card -->
+          <div id="quiz-active-stage" class="content-card quiz-card" style="display: none;">
+            <div class="quiz-top-bar">
+              <div class="quiz-progress-text">
+                <span id="quiz-step-label">Question 1 of 5</span>
+                <span class="quiz-topic-badge" id="quiz-active-topic">Topic</span>
+              </div>
+              <div class="quiz-score-badge">
+                Score: <strong id="quiz-running-score">0</strong>/5
+              </div>
+            </div>
+
+            <!-- Quiz Step Progress Bar -->
+            <div class="quiz-progress-bar">
+              <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 20%;"></div>
+            </div>
+
+            <div class="question-box">
+              <h3 class="question-text" id="quiz-question-text">Question statement goes here?</h3>
+              <div class="options-grid" id="quiz-options-grid">
+                <!-- 4 Options dynamically rendered -->
+              </div>
+            </div>
+
+            <!-- Explanation Box (Appears after answer) -->
+            <div class="quiz-explanation-box" id="quiz-explanation-box" style="display: none;">
+              <div class="explanation-title" id="quiz-result-title">Correct!</div>
+              <p class="explanation-text" id="quiz-explanation-text">Explanation goes here.</p>
+              <button class="btn btn-primary" id="quiz-next-btn">Next Question ➔</button>
+            </div>
+          </div>
+
+          <!-- Stage 3: Results Card -->
+          <div id="quiz-results-stage" class="content-card quiz-card text-center" style="display: none;">
+            <div class="quiz-celebration-badge" id="quiz-final-emoji">🎉</div>
+            <h3 class="quiz-results-heading" id="quiz-results-title">Quiz Completed!</h3>
+            
+            <div class="quiz-score-summary">
+              <div class="score-circle">
+                <span class="score-number" id="quiz-final-score">4/5</span>
+                <span class="score-percent" id="quiz-final-accuracy">80% Accuracy</span>
+              </div>
+            </div>
+
+            <div class="quiz-recs-box" id="quiz-weak-analysis">
+              <!-- Weak topics identified & recommendations -->
+            </div>
+
+            <div class="quiz-results-actions">
+              <button class="btn btn-outline" id="quiz-retake-btn">🔄 Retake Same Topic</button>
+              <button class="btn btn-primary" id="quiz-new-topic-btn">✨ New Quiz</button>
+              <button class="btn btn-subtle" id="quiz-goto-buddy-btn">💬 Review in Study Buddy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 4: FOCUS MODE ================= -->
+      <section id="view-focus" class="app-view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">⏱️ Focus Session</h2>
+            <p class="view-subtitle">Distraction-free Pomodoro study timer with confidence tracking</p>
+          </div>
+        </div>
+
+        <div class="focus-sanctuary">
+          <div class="focus-card content-card">
+            <!-- Active Subject / Topic Selector -->
+            <div class="focus-header">
+              <div class="form-group inline-select">
+                <label for="focus-topic-select">Focus Topic:</label>
+                <input type="text" id="focus-topic-input" class="focus-topic-input" value="Core Study Session" placeholder="Enter topic to focus on...">
+              </div>
+              <div class="focus-state-badge" id="focus-state-badge">Ready</div>
+            </div>
+
+            <!-- Big Circular Timer -->
+            <div class="timer-display-wrapper">
+              <div class="timer-circular-container">
+                <svg class="timer-svg" viewBox="0 0 240 240">
+                  <circle class="timer-circle-bg" cx="120" cy="120" r="105"></circle>
+                  <circle class="timer-circle-progress" id="timer-progress-ring" cx="120" cy="120" r="105"></circle>
+                </svg>
+                <div class="timer-digital-readout">
+                  <div class="timer-digits" id="timer-digits">25:00</div>
+                  <div class="timer-session-label" id="timer-sub-label">Study Interval</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preset Durations -->
+            <div class="preset-durations">
+              <button class="duration-btn" data-minutes="15">15 min</button>
+              <button class="duration-btn active" data-minutes="25">25 min (Pomodoro)</button>
+              <button class="duration-btn" data-minutes="45">45 min</button>
+              <button class="duration-btn" data-minutes="60">60 min</button>
+            </div>
+
+            <!-- Controls -->
+            <div class="timer-controls">
+              <button class="btn btn-primary btn-lg" id="timer-start-btn">
+                <span>▶ Start Focus</span>
+              </button>
+              <button class="btn btn-outline btn-lg" id="timer-pause-btn" style="display: none;">
+                <span>⏸ Pause</span>
+              </button>
+              <button class="btn btn-subtle" id="timer-reset-btn">
+                <span>🔄 Reset</span>
+              </button>
+              <button class="btn btn-danger-subtle" id="timer-end-btn" style="display: none;">
+                <span>⏹ End Session</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="input-container">
-          <form id="chat-form">
-            <input
-              type="text"
-              id="user-input"
-              placeholder="Ask a question..."
-              autocomplete="off"
-            />
-            <button type="submit" id="send-btn">Send</button>
-          </form>
-        </div>
-      </div>
+        <!-- Focus Completion Modal -->
+        <div id="focus-complete-modal" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h3>🎉 Session Finished!</h3>
+            </div>
+            <div class="modal-body">
+              <p class="modal-summary">
+                Great deep work! You completed <strong id="modal-focus-duration">25 minutes</strong> on <strong id="modal-focus-topic">Topic</strong>.
+              </p>
+              
+              <div class="confidence-section">
+                <label>How confident do you feel about this material?</label>
+                <div class="confidence-rating" id="confidence-rating">
+                  <button type="button" class="conf-btn" data-conf="1" title="Still struggling">Needs Review 😟</button>
+                  <button type="button" class="conf-btn" data-conf="2" title="Somewhat clear">Moderate 😐</button>
+                  <button type="button" class="conf-btn active" data-conf="3" title="Confident">Confident 🙂</button>
+                  <button type="button" class="conf-btn" data-conf="4" title="Fully mastered">Mastered! 🚀</button>
+                </div>
+              </div>
 
-      <div class="tools">
-        <button id="quiz-btn" class="tool-btn">🎯 Generate Quiz</button>
-      </div>
+              <div class="form-group" style="margin-top: 15px;">
+                <label for="focus-notes">Quick Notes / Key Takeaways (Optional):</label>
+                <input type="text" id="focus-notes" placeholder="e.g. Mastered recursion base cases, solved 3 practice problems">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary btn-block" id="save-focus-session-btn">Save to Study History</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 5: STUDY ANALYTICS ================= -->
+      <section id="view-analytics" class="app-view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">📈 Study Analytics & Insights</h2>
+            <p class="view-subtitle">Real metrics derived strictly from your completed sessions, quizzes, and tasks</p>
+          </div>
+        </div>
+
+        <!-- Metric Highlight Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Total Study Time</span>
+              <span class="metric-icon">⏱️</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-number" id="analytics-total-hours">14.2</span>
+              <span class="metric-unit">Hours</span>
+            </div>
+            <p class="metric-caption">Across all recorded sessions</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Weekly Study Time</span>
+              <span class="metric-icon">📅</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-number" id="analytics-weekly-hours">6.5</span>
+              <span class="metric-unit">Hours</span>
+            </div>
+            <p class="metric-caption">Current 7-day window</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Avg Quiz Accuracy</span>
+              <span class="metric-icon">🎯</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-number" id="analytics-quiz-accuracy">78%</span>
+            </div>
+            <p class="metric-caption" id="analytics-quizzes-taken">From 6 quizzes taken</p>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Tasks Completed</span>
+              <span class="metric-icon">✅</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-number" id="analytics-tasks-ratio">16/20</span>
+            </div>
+            <p class="metric-caption" id="analytics-tasks-percent">80% completion rate</p>
+          </div>
+        </div>
+
+        <!-- AI Real-Data Insights Section -->
+        <div class="content-card analytics-insights-card">
+          <div class="card-header">
+            <div class="ai-badge">
+              <span class="ai-sparkle">🧠</span> AI Data-Driven Insights
+            </div>
+            <span class="card-tag">Derived from your activity</span>
+          </div>
+          <div class="card-body">
+            <div class="insights-list" id="analytics-insights-list">
+              <!-- Rendered dynamically strictly from user data -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Visualizations Grid -->
+        <div class="dashboard-grid">
+          <!-- Left: Weekly Study Time Bar Chart -->
+          <div class="dashboard-col">
+            <div class="content-card">
+              <div class="card-header">
+                <h3 class="card-title">Weekly Study Activity</h3>
+                <span class="card-tag">Hours per day</span>
+              </div>
+              <div class="card-body">
+                <div class="bar-chart-container" id="weekly-bar-chart">
+                  <!-- Rendered with CSS/SVG bars -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject Performance -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3 class="card-title">Subject-Wise Performance</h3>
+                <span class="card-tag">Time & Mastery</span>
+              </div>
+              <div class="card-body">
+                <div class="subject-analytics-list" id="analytics-subject-breakdown">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Strong vs Weak Topics & Session History -->
+          <div class="dashboard-col">
+            <div class="content-card">
+              <div class="card-header">
+                <h3 class="card-title">Concept Mastery Breakdown</h3>
+              </div>
+              <div class="card-body">
+                <div class="mastery-group">
+                  <h4 class="mastery-group-title text-success">💪 Strong Topics (≥ 80% accuracy)</h4>
+                  <div class="topic-chips" id="analytics-strong-topics">
+                    <!-- Chips -->
+                  </div>
+                </div>
+
+                <div class="mastery-group" style="margin-top: 15px;">
+                  <h4 class="mastery-group-title text-warning">⚠️ Weak Topics Requiring Revision</h4>
+                  <div class="topic-chips" id="analytics-weak-topics">
+                    <!-- Chips -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Planned vs Completed Sessions -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Completed Study Sessions</h3>
+                <span class="card-tag">Log</span>
+              </div>
+              <div class="card-body">
+                <div class="session-history-list" id="analytics-session-history">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 6: AI STUDY BUDDY CHAT ================= -->
+      <section id="view-chat" class="app-view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">💬 AI Study Buddy</h2>
+            <p class="view-subtitle">Your personalized tutor for explanations, analogies, code, and active recall</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="clear-chat-btn" title="Clear chat messages">🗑️ Clear Chat</button>
+        </div>
+
+        <div class="chat-card content-card">
+          <!-- Quick Mode Actions Bar -->
+          <div class="chat-modes-bar">
+            <span class="modes-label">Study Modes:</span>
+            <div class="mode-chips">
+              <button class="mode-chip" data-mode="explain_simply" title="Explain simply for beginners">💡 Explain Simply</button>
+              <button class="mode-chip" data-mode="example" title="Demonstrate with practical examples">📖 Give Example</button>
+              <button class="mode-chip" data-mode="analogy" title="Use a real-world analogy">🌍 Real-World Analogy</button>
+              <button class="mode-chip" data-mode="quiz" title="Test my understanding">🎯 Quiz Me</button>
+              <button class="mode-chip" data-mode="summarize" title="Give high-yield bulleted summary">📝 Summarize</button>
+              <button class="mode-chip" data-mode="flashcards" title="Generate Q&A flashcards">🗂️ Flashcards</button>
+            </div>
+          </div>
+
+          <!-- Messages Stream Container -->
+          <div class="chat-messages" id="chat-messages">
+            <div class="message assistant">
+              <div class="message-meta">
+                <span class="sender-name">🎓 AI Study Buddy</span>
+                <span class="message-time">Just now</span>
+              </div>
+              <div class="message-content">
+                Hello! I'm your dedicated AI Study Buddy. Ask me to break down any concept, draft flashcards, provide real-world analogies, or quiz your retention. What are we studying today?
+              </div>
+            </div>
+          </div>
+
+          <!-- Suggested Prompts -->
+          <div class="suggested-prompts-row" id="suggested-prompts">
+            <span class="suggested-label">Try:</span>
+            <button class="prompt-pill">Explain Dynamic Programming with an analogy</button>
+            <button class="prompt-pill">Quiz me on Database ACID properties</button>
+            <button class="prompt-pill">Summarize Dijkstra's Algorithm</button>
+          </div>
+
+          <!-- Chat Input -->
+          <div class="chat-input-area">
+            <form id="chat-form" class="chat-input-form">
+              <input
+                type="text"
+                id="chat-user-input"
+                class="chat-input"
+                placeholder="Ask your study question or select a mode above..."
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="chat-send-btn" class="btn btn-primary send-btn">
+                <span>Send</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
     </main>
 
-    <div id="loading" class="loading hidden">
-      <div class="spinner"></div>
-      <p>Thinking...</p>
+    <!-- Global Loading Overlay -->
+    <div id="loading" class="loading-overlay hidden">
+      <div class="spinner-card">
+        <div class="spinner"></div>
+        <p id="loading-text">Gemini is thinking...</p>
+      </div>
     </div>
 
-    <div id="error" class="error hidden">
-      <p id="error-message"></p>
-      <button id="close-error">Close</button>
+    <!-- Global Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Global Quick Task Modal -->
+    <div id="add-task-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Add Study Task</h3>
+          <button class="btn-close" id="close-task-modal">&times;</button>
+        </div>
+        <form id="quick-task-form">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="task-title-input">Task / Topic Title <span class="required">*</span></label>
+              <input type="text" id="task-title-input" placeholder="e.g. Review Merge Sort steps" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="task-subject-input">Subject</label>
+                <input type="text" id="task-subject-input" placeholder="e.g. Data Structures" value="General">
+              </div>
+              <div class="form-group">
+                <label for="task-priority-input">Priority</label>
+                <select id="task-priority-input">
+                  <option value="high">High Priority</option>
+                  <option value="medium" selected>Medium Priority</option>
+                  <option value="low">Low Priority</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="task-duration-input">Duration</label>
+              <select id="task-duration-input">
+                <option value="30 mins">30 mins</option>
+                <option value="45 mins" selected>45 mins</option>
+                <option value="60 mins">60 mins</option>
+                <option value="90 mins">90 mins</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="cancel-task-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Task</button>
+          </div>
+        </form>
+      </div>
     </div>
+
   </div>
 
   <script src="app.js"></script>

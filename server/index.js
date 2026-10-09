@@ -25,12 +25,14 @@ app.get('/api/health', (req, res) => {
   res.json(response);
 });
 
-// Import and use other routes here
+// Import API routes
 const chatRoutes = require('./routes/chat');
 const quizRoutes = require('./routes/quiz');
+const plannerRoutes = require('./routes/planner');
 
 app.use('/api/chat', chatRoutes);
 app.use('/api/quiz', quizRoutes);
+app.use('/api/planner', plannerRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
